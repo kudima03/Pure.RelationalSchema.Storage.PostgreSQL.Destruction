@@ -27,6 +27,7 @@ This is the **destruction (DDL)** part of the PostgreSQL storage implementation 
 **Key relationships:**
 
 - `PostgreSqlDroppedSchema` (public) wraps an `ISchema` and an `IDbConnection`. On first access of `Name`, `Tables` or `ForeignKeys` it lazily runs one `SchemaDropStatement`, then returns the wrapped schema's members. The `throw new ArgumentException()` arms are unreachable and mirror Creation; they account for the uncovered branches. They have no message on purpose, so they produce no NoCoverage string mutants.
+- `PostgreSqlDroppedSchema` throws `NotSupportedException` from `Equals`, `GetHashCode`, `ToString` and `PrintMembers` and marks its properties `[DebuggerBrowsable(Never)]`: anything that reads a property runs the `DROP`, so nothing but an explicit read may do so.
 - `SchemaDropStatement` (internal) builds `DROP SCHEMA IF EXISTS "<schema>" CASCADE;`. `IF EXISTS` makes a missing storage a no-op, and `CASCADE` removes the tables, rows, indexes and foreign keys inside. Its `ISchema` constructor derives the name from `SchemaHash`; the `IString` constructor takes a raw name so tests can assert the exact SQL. The name is trimmed inside `TextValue`.
 - The schema is the only unit worth dropping. Physical names are content hashes of the whole model, so a changed table produces a different schema name; do not add table-level drops.
 - All SQL is composed as an `IString` value using `Pure.Primitives.String.Operations` combinators. Do not use string interpolation in library code.
@@ -38,6 +39,7 @@ This is the **destruction (DDL)** part of the PostgreSQL storage implementation 
 
 - The decorator is lazy, so touch a member (usually `_ = dropped.Name;`) to trigger the drop. To prove the rows are gone, drop and then recreate with `PostgreSqlCreatedSchema` and count the rows of the fresh tables.
 - `DropsOnlyOnce` recreates the storage after the first access and checks that later accesses do not drop it again.
+- `PostgreSqlDroppedSchemaObjectMethodsTests` checks that `Equals`, `GetHashCode`, `ToString` and `PrintMembers` throw and that the schema still exists afterwards.
 - `SchemaDropStatementTests` asserts the exact SQL text (mutation-testing targets) and uses 64-character names because `TrimmedHash` takes a fixed 63-character prefix.
 - Non-generic enumeration is exercised through `Fakes/NonGenericItems`; `Cast<T>()` short-circuits when the source already implements `IEnumerable<T>` and would not call the non-generic `GetEnumerator`.
 

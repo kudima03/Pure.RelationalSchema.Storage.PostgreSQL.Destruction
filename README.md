@@ -34,6 +34,8 @@ The caller owns the `IDbConnection`: it must be opened before use, and this pack
 
 The `DROP SCHEMA` statement builder and the hashing helper are internal.
 
+`PostgreSqlDroppedSchema` has no value semantics: `Equals`, `GetHashCode` and `ToString` throw `NotSupportedException`, as in Pure.Primitives. None of them runs the `DROP`, and the debugger does not show the properties `Name`, `Tables` and `ForeignKeys`, so logging or inspecting an instance never drops the schema.
+
 ## Naming convention
 
 Schema identifiers in PostgreSQL are not the model names. The dropped schema is named with the first 63 hexadecimal characters (PostgreSQL's identifier limit) of `SchemaHash` from `Pure.RelationalSchema.HashCodes`, exactly as `Pure.RelationalSchema.Storage.PostgreSQL.Creation` names it. This convention is the only contract between the two packages, and the tests prove it against storage created by the published Creation package.
@@ -42,8 +44,8 @@ The hash covers the schema name, its tables, their columns and indexes, and its 
 
 ## Dependencies
 
-- [`Pure.RelationalSchema.HashCodes`](https://github.com/kudima03/Pure.RelationalSchema.HashCodes/tree/3.3.0) — `SchemaHash`, used to derive the PostgreSQL schema name; brings in the `ISchema` and primitive abstractions
-- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations/tree/1.7.0) — string composition utilities used to build the SQL statement; brings in `Pure.Primitives`
+- [`Pure.RelationalSchema.HashCodes`](https://github.com/kudima03/Pure.RelationalSchema.HashCodes/tree/4.0.0) — `SchemaHash`, used to derive the PostgreSQL schema name; brings in the `ISchema` and primitive abstractions
+- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations/tree/2.0.0) — string composition utilities used to build the SQL statement; brings in `Pure.Primitives`
 
 ## Target Frameworks
 
